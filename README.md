@@ -41,7 +41,7 @@ python raio_x.py CL DE --ncm 09012100 --extra 210111 --saida coffee.md
    - 1b. top 10 supplier countries, with Brazil's position
    - 1c. top 5 origins per product
    - 1d. local industry: the country's own exports relative to its imports
-2. **EU only**: imports by CN8 by origin (Eurostat)
+2. **EU only**: imports by origin (Eurostat), by HS6 and by your NCM read as a CN8 code
 3. **US only**: year-to-date imports (Census)
 4. **Brazil → country**: what Brazil already exports there (Comex Stat)
 5. **Tariff**: MFN vs. Brazil vs. China (WITS)
@@ -55,12 +55,23 @@ COMTRADE_KEY=...   # https://comtradedeveloper.un.org/ (free tier)
 CENSUS_KEY=...     # https://api.census.gov/data/key_signup.html
 ```
 
+## Reading the numbers
+
+- **Units:** Comtrade imports are **US$ CIF**; Comex Stat (Brazil's exports) is **US$ FOB**; Eurostat is **€**. Values only, no quantities.
+- **Year:** Comtrade uses the most recent of the last 4 years in which the country reported **all** your HS6 codes (or the one with the most, flagged). If the country didn't publish a World total, the total is the sum of origins, and the report says so.
+- **No key:** the Comtrade preview returns at most 500 rows; if a product hits that, the report warns that the origin list may be cut.
+- **EU:** NCM and the EU's CN8 match only up to 6 digits. The HS6 rows are the reliable ones; the 8-digit rows read your NCM as a CN8 code, which may be a different product or not exist.
+- **Tariffs:** WITS by partner lags a year or more (the year is shown), and preferences recorded for a group (Mercosur, ALADI) may not show up when asking by country, so "sem preferência" means *check it*, not *none*. Specific or mixed duties are shown as they come. Confirm the current rate with the destination's customs or Access2Markets (EU).
+- **A source that fails** (down, rate-limited, bad key) is named at the end of that country's section, so a gap is never shown as zero.
+
 ## Notes
 
-- WITS tariffs by partner lag a year or more (the year is shown). Confirm the current rate with the destination's customs or Access2Markets (EU).
 - Countries that don't report to Comtrade show "sem dado"; use mirror data in that case.
 - A country takes a few minutes: the public APIs are rate-limited and WITS is queried year by year until it finds data.
 - `paises_comexstat.json` maps ISO-3 codes to Comex Stat country codes.
+- Inputs are checked up front: NCMs must have 8 digits, `--extra` 6 digits, countries 2 letters.
+
+Thanks to Grok (xAI) for the review behind the 2026-12-06 fixes.
 
 ## License
 
